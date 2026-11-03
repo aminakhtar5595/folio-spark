@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { createElement, useId, useEffect } from 'react';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -6,8 +7,12 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { useEffect } from 'react';
+import Svg, {
+  Circle as NativeCircle,
+  Defs,
+  LinearGradient,
+  Stop,
+} from 'react-native-svg';
 
 import { formatTime } from '../lib/constants';
 import { palette } from '../theme/colors';
@@ -22,6 +27,112 @@ type Props = {
   label: string;
 };
 
+type RingProps = {
+  size: number;
+  progress: number;
+  accent: string;
+  accentSoft: string;
+  stroke: number;
+};
+
+function DomProgressRing({
+  size,
+  progress,
+  accent,
+  accentSoft,
+  stroke,
+}: RingProps) {
+  const rawId = useId().replace(/:/g, '');
+  const gradientId = `cadence-ring-${rawId}`;
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
+
+  return createElement(
+    'svg',
+    {
+      width: size,
+      height: size,
+      viewBox: `0 0 ${size} ${size}`,
+      style: { position: 'absolute', left: 0, top: 0 },
+      'aria-hidden': true,
+    },
+    createElement(
+      'defs',
+      null,
+      createElement(
+        'linearGradient',
+        { id: gradientId, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
+        createElement('stop', { offset: '0%', stopColor: accentSoft }),
+        createElement('stop', { offset: '100%', stopColor: accent }),
+      ),
+    ),
+    createElement('circle', {
+      cx: size / 2,
+      cy: size / 2,
+      r: radius,
+      stroke: palette.line,
+      strokeWidth: stroke,
+      fill: 'none',
+    }),
+    createElement('circle', {
+      cx: size / 2,
+      cy: size / 2,
+      r: radius,
+      stroke: `url(#${gradientId})`,
+      strokeWidth: stroke,
+      fill: 'none',
+      strokeLinecap: 'round',
+      strokeDasharray: `${circumference} ${circumference}`,
+      strokeDashoffset: dashOffset,
+      transform: `rotate(-90 ${size / 2} ${size / 2})`,
+    }),
+  );
+}
+
+function NativeProgressRing({
+  size,
+  progress,
+  accent,
+  accentSoft,
+  stroke,
+}: RingProps) {
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
+
+  return (
+    <Svg width={size} height={size}>
+      <Defs>
+        <LinearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+          <Stop offset="0%" stopColor={accentSoft} />
+          <Stop offset="100%" stopColor={accent} />
+        </LinearGradient>
+      </Defs>
+      <NativeCircle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke={palette.line}
+        strokeWidth={stroke}
+        fill="none"
+      />
+      <NativeCircle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke="url(#ring)"
+        strokeWidth={stroke}
+        fill="none"
+        strokeLinecap="round"
+        strokeDasharray={`${circumference} ${circumference}`}
+        strokeDashoffset={dashOffset}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+      />
+    </Svg>
+  );
+}
+
 export function TimerRing({
   size,
   progress,
@@ -32,9 +143,6 @@ export function TimerRing({
   label,
 }: Props) {
   const stroke = 10;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
   const pulse = useSharedValue(1);
 
   useEffect(() => {
@@ -57,6 +165,8 @@ export function TimerRing({
     opacity: running ? 0.18 : 0.08,
   }));
 
+  const Ring = Platform.OS === 'web' ? DomProgressRing : NativeProgressRing;
+
   return (
     <View style={[styles.wrap, { width: size, height: size }]}>
       <Animated.View
@@ -71,39 +181,16 @@ export function TimerRing({
           glowStyle,
         ]}
       />
-      <Svg width={size} height={size}>
-        <Defs>
-          <LinearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor={accentSoft} />
-            <Stop offset="100%" stopColor={accent} />
-          </LinearGradient>
-        </Defs>
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={palette.line}
-          strokeWidth={stroke}
-          fill="none"
-        />
-        <Circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="url(#ring)"
-          strokeWidth={stroke}
-          fill="none"
-          strokeLinecap="round"
-          strokeDasharray={`${circumference} ${circumference}`}
-          strokeDashoffset={dashOffset}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </Svg>
+      <Ring
+        size={size}
+        progress={progress}
+        accent={accent}
+        accentSoft={accentSoft}
+        stroke={stroke}
+      />
       <View style={styles.center} pointerEvents="none">
         <Text style={styles.mode}>{label}</Text>
-        <Text style={styles.time} accessibilityRole="timer">
-          {formatTime(remaining)}
-        </Text>
+        <Text style={styles.time}>{formatTime(remaining)}</Text>
         <Text style={styles.hint}>
           {running ? 'In session' : remaining === 0 ? 'Ready' : 'Waiting'}
         </Text>
