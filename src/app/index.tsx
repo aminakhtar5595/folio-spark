@@ -66,12 +66,12 @@ export default function HomeScreen() {
   }, [timer.status, timer.mode, timer.justCompleted]);
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} pointerEvents="box-none">
       <LinearGradient
         colors={theme.gradient}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 0.9, y: 1 }}
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, styles.decor]}
       />
       <Animated.View
         pointerEvents="none"
@@ -83,7 +83,7 @@ export default function HomeScreen() {
       />
       <View pointerEvents="none" style={styles.grain} />
 
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} pointerEvents="box-none">
         <View style={styles.header}>
           <View>
             <Text style={styles.brand}>Cadence</Text>
@@ -158,6 +158,10 @@ const styles = StyleSheet.create({
     backgroundColor: palette.ink,
     overflow: 'hidden',
   },
+  decor: {
+    pointerEvents: 'none',
+    zIndex: 0,
+  },
   orb: {
     position: 'absolute',
     width: 420,
@@ -165,16 +169,20 @@ const styles = StyleSheet.create({
     borderRadius: 420,
     top: -80,
     right: -120,
+    zIndex: 0,
   },
   grain: {
     ...StyleSheet.absoluteFill,
     opacity: 0.045,
     backgroundColor: 'transparent',
+    zIndex: 0,
   },
   safe: {
     flex: 1,
     paddingHorizontal: 22,
     paddingBottom: 18,
+    zIndex: 2,
+    position: 'relative',
   },
   header: {
     flexDirection: 'row',
@@ -206,6 +214,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     borderColor: palette.line,
+    cursor: 'pointer',
   },
   settingsText: {
     fontFamily: 'DMSans_500Medium',

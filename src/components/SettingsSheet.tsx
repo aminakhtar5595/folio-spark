@@ -65,9 +65,13 @@ export function SettingsSheet({
   onClose,
   onChange,
 }: Props) {
+  if (!visible) {
+    return null;
+  }
+
   return (
     <Modal
-      visible={visible}
+      visible
       transparent
       animationType="fade"
       onRequestClose={onClose}

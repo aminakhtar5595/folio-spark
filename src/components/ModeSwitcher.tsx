@@ -62,6 +62,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.line,
     backgroundColor: 'transparent',
+    cursor: 'pointer',
   },
   label: {
     fontFamily: 'DMSans_500Medium',

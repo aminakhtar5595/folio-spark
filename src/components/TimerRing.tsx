@@ -54,7 +54,12 @@ function DomProgressRing({
       width: size,
       height: size,
       viewBox: `0 0 ${size} ${size}`,
-      style: { position: 'absolute', left: 0, top: 0 },
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        pointerEvents: 'none',
+      },
       'aria-hidden': true,
     },
     createElement(

@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 16,
     borderRadius: 18,
+    cursor: 'pointer',
   },
   primaryText: {
     fontFamily: 'Syne_700Bold',
@@ -92,6 +93,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     borderColor: palette.line,
+    cursor: 'pointer',
   },
   secondaryText: {
     fontFamily: 'DMSans_500Medium',
